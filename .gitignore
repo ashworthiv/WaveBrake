@@ -1,0 +1,5 @@
+/target
+/dist
+**/*.app
+Cargo.lock.bak
+.DS_Store

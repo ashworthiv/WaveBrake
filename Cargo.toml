@@ -1,0 +1,36 @@
+[workspace]
+resolver = "2"
+members = ["skim-agent"]
+
+[workspace.package]
+version = "0.1.13"
+edition = "2021"
+license = "MIT"
+rust-version = "1.85"
+
+# objc2 ecosystem — pinned to the 0.6 line (framework crates on 0.3).
+# A single resolved version per crate is a hard invariant
+# (`cargo tree -d` should show no duplicate objc2 crates).
+[workspace.dependencies]
+objc2 = "0.6"
+objc2-foundation = "0.3"
+objc2-app-kit = "0.3"
+objc2-core-foundation = "0.3"
+objc2-avf-audio = "0.3"
+objc2-metal = "0.3"
+objc2-quartz-core = "0.3"
+symphonia = { version = "0.5", default-features = false }
+mp3lame-encoder = "0.2.4"
+# Pure-Rust FLAC encoder — Symphonia is decode-only, so FLAC trim decodes then
+# re-encodes losslessly. default-features off to avoid the rayon/par backend.
+flacenc = { version = "0.5", default-features = false }
+# Pure-Rust FFT — the sole dependency of the key/BPM analysis (analysis.rs).
+# Cross-compiles cleanly for the aarch64 + x86_64 universal build.
+rustfft = "6"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
+panic = "abort"

@@ -1,0 +1,182 @@
+[package]
+name = "skim-agent"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "skim-agent"
+path = "src/main.rs"
+
+[dependencies]
+objc2 = { workspace = true }
+
+[dependencies.objc2-avf-audio]
+workspace = true
+features = [
+    # Also the offline manual-rendering mode (enableManualRenderingMode…) that
+    # tempo.rs uses to bake the playback speed into exports. It needs nothing
+    # beyond what playback already enables: AVAudioEngine + AVAudioFormat +
+    # AVAudioTypes for the mode/format/frame-count call, AVAudioIONode for the
+    # output node, AVAudioTime for the player node's sample clock. (The render
+    # call itself, renderOffline:toBuffer:error:, is skipped by the generated
+    # bindings and sent with msg_send!, so it has no feature.)
+    "AVAudioEngine",
+    "AVAudioNode",
+    "AVAudioIONode",
+    "AVAudioMixerNode",
+    "AVAudioPlayerNode",
+    # Pitch-preserving playback-speed unit (the >> speed menu).
+    "AVAudioUnit",
+    "AVAudioUnitTimeEffect",
+    "AVAudioUnitTimePitch",
+    "AVAudioBuffer",
+    "AVAudioFormat",
+    "AVAudioChannelLayout",
+    "AVAudioConnectionPoint",
+    "AVAudioTime",
+    "AVAudioTypes",
+]
+
+[dependencies.mp3lame-encoder]
+workspace = true
+
+[dependencies.flacenc]
+workspace = true
+
+[dependencies.rustfft]
+workspace = true
+
+[dependencies.symphonia]
+workspace = true
+features = [
+    # codecs
+    "mp3",
+    "flac",
+    "vorbis",
+    "pcm",
+    "aac",
+    "alac",
+    # formats / containers
+    "wav",
+    "aiff",
+    "ogg",
+    "isomp4",
+]
+
+[dependencies.objc2-foundation]
+workspace = true
+features = [
+    "NSString",
+    "NSArray",
+    "NSURL",
+    "NSNotification",
+    "NSObject",
+    "NSGeometry",
+    "NSThread",
+    "NSDictionary",
+    "NSTimer",
+    "NSDate",
+    # Embedded cover-art bytes → NSImage.
+    "NSData",
+    # First-launch flag persistence (only prompt once).
+    "NSUserDefaults",
+    # NSError out-param of the offline tempo render (tempo.rs).
+    "NSError",
+]
+
+[dependencies.objc2-app-kit]
+workspace = true
+features = [
+    "NSApplication",
+    "NSResponder",
+    "NSWindow",
+    "NSPanel",
+    "NSView",
+    "NSGraphics",
+    "NSColor",
+    "NSColorSpace",
+    "NSScreen",
+    "NSEvent",
+    "NSAppearance",
+    "NSTextField",
+    "NSControl",
+    "NSText",
+    "NSFont",
+    # Transport / chrome buttons (SF-Symbol images, rounded bezel).
+    "NSButton",
+    # Small spinner over the Export button while a background export/replace
+    # job runs (replaces an earlier "Exporting…" title swap that truncated).
+    "NSProgressIndicator",
+    # Custom-drawn close/minimise glyphs (perfectly centred, thin like Apple's).
+    "NSBezierPath",
+    "NSButtonCell",
+    "NSCell",
+    "NSFontDescriptor",
+    "objc2-core-foundation",
+    # Export pill dropdown (format choices + trim actions) and volume slider.
+    "NSMenu",
+    "NSMenuItem",
+    "NSSlider",
+    # Settings → Appearance picker (Follow System / Light / Dark).
+    "NSPopUpButton",
+    # Playback-speed control: an anchored popover holding a slider + typeable BPM.
+    "NSPopover",
+    "NSViewController",
+    # First-launch "make default player?" prompt.
+    "NSAlert",
+    # Hover highlight on export-menu rows.
+    "NSTrackingArea",
+    # Album art display + rounded/shadowed layer styling (needs a CGColor, and
+    # NSView.layer() is gated behind objc2-quartz-core).
+    "NSImageView",
+    # Render the beamed-note (♫) placeholder glyph to an image (no SF Symbol exists).
+    "NSBitmapImageRep",
+    "NSGraphicsContext",
+    "objc2-quartz-core",
+    "objc2-core-graphics",
+    # Native vibrancy backdrop behind the waveform.
+    "NSVisualEffectView",
+    # DAW drag-out
+    "NSDragging",
+    "NSDraggingItem",
+    "NSDraggingSession",
+    "NSPasteboard",
+    "NSImage",
+    # Share button → reveal source in Finder.
+    "NSWorkspace",
+]
+
+# Waveform — direct CAMetalLayer (no wgpu, no winit). The layer is created in
+# objc2 on the main thread; we hand-roll a small vertex pipeline for the peaks
+# and playhead.
+[dependencies.objc2-metal]
+workspace = true
+features = [
+    "MTLAllocation",
+    "MTLDevice",
+    "MTLCommandQueue",
+    "MTLCommandBuffer",
+    "MTLCommandEncoder",
+    "MTLRenderCommandEncoder",
+    "MTLRenderPass",
+    "MTLRenderPipeline",
+    "MTLLibrary",
+    "MTLBuffer",
+    "MTLResource",
+    "MTLPixelFormat",
+    "MTLDrawable",
+    "MTLTexture",
+]
+
+[dependencies.objc2-quartz-core]
+workspace = true
+features = [
+    "CALayer",
+    "CAMetalLayer",
+    "objc2-metal",
+    "objc2-core-foundation",
+    # CALayer background/shadow colors (album-art rounding + drop shadow).
+    "objc2-core-graphics",
+]
