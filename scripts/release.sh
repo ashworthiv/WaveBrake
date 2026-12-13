@@ -10,13 +10,11 @@
 #   * notarytool credentials stored once under the profile below:
 #       xcrun notarytool store-credentials wavebrake-notary \
 #         --apple-id <apple id> --team-id <team id>
-#   * `gh` authenticated with push access to the repos below
+#   * `gh` authenticated with push access to RELEASE_REPO
 #
-# Env overrides: SIGN_ID, NOTARY_PROFILE, RELEASE_REPO, LEGACY_REPO.
+# Env overrides: SIGN_ID, NOTARY_PROFILE, RELEASE_REPO.
 # The in-app updater (src/updater.rs) polls RELEASE_REPO's latest release and
-# installs its .zip asset. LEGACY_REPO is where builds up to v0.1.13 looked for
-# updates; publishing there too lets those installs reach this version (whose
-# updater then follows RELEASE_REPO). Set LEGACY_REPO="" to skip it.
+# installs its .zip asset.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -30,7 +28,6 @@ fi
 
 NOTARY_PROFILE="${NOTARY_PROFILE:-wavebrake-notary}"
 RELEASE_REPO="${RELEASE_REPO:-ashworthiv/WaveBrake}"
-LEGACY_REPO="${LEGACY_REPO-ashworthiv/WaveBrake-releases}"
 APP="$ROOT/dist/WaveBrake.app"
 DMG="$ROOT/dist/WaveBrake.dmg"
 ZIP="$ROOT/dist/WaveBrake.zip"
@@ -90,7 +87,7 @@ git add Cargo.toml skim-agent/Info.plist Cargo.lock 2>/dev/null || true
 git commit -q -m "Release v$VERSION" || echo "    (version files unchanged)"
 
 NOTES="Download **WaveBrake.dmg**, open it and drag WaveBrake to Applications. Signed with a Developer ID and notarized by Apple. Universal (Apple Silicon + Intel), macOS 15+."
-for repo in "$RELEASE_REPO" ${LEGACY_REPO:+"$LEGACY_REPO"}; do
+for repo in "$RELEASE_REPO"; do
 	echo "==> publishing v$VERSION on $repo"
 	gh release create "v$VERSION" "$DMG" "$ZIP" --repo "$repo" --title "WaveBrake v$VERSION" --notes "$NOTES"
 done
