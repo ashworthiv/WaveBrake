@@ -19,7 +19,7 @@ use std::process::Command;
 use std::sync::mpsc;
 
 /// The GitHub repo that hosts release builds (binaries only — not the source).
-const RELEASES_REPO: &str = "ashworthiv/WaveBrake-releases";
+const RELEASES_REPO: &str = "ashworthiv/WaveBrake";
 
 #[derive(Debug, Clone)]
 pub struct UpdateInfo {

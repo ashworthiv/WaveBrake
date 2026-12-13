@@ -4,16 +4,22 @@
 #   ./scripts/dmg.sh              # native-arch app, ad-hoc signed
 #   ./scripts/dmg.sh --universal  # aarch64 + x86_64 (send to any Mac)
 #
-# Produces dist/WaveBrake.dmg. Note: ad-hoc signing means recipients get
-# Gatekeeper's "unidentified developer" warning (right-click → Open, once).
-# A Developer ID signature + notarization removes that — separate step.
+#   ./scripts/dmg.sh --no-build   # package the existing dist/WaveBrake.app
+#
+# Produces dist/WaveBrake.dmg. Signing/notarizing the DMG is done by release.sh.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-# Build the .app first (passes flags like --universal straight through).
-./scripts/bundle.sh "$@"
+# Build the .app first (passes flags like --universal straight through), unless
+# --no-build: package the existing dist/WaveBrake.app as-is (release.sh uses this
+# so the already-notarized, stapled app goes into the DMG untouched).
+if [[ "${1:-}" == "--no-build" ]]; then
+	shift
+else
+	./scripts/bundle.sh "$@"
+fi
 
 APP="$ROOT/dist/WaveBrake.app"
 DMG="$ROOT/dist/WaveBrake.dmg"

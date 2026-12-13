@@ -5,8 +5,9 @@
 #   ./scripts/bundle.sh --universal  # aarch64 + x86_64 lipo'd (distribution)
 #   ./scripts/bundle.sh --hardened   # add Hardened Runtime (notarization prep)
 #
-# Distribution still needs a Developer ID signature + notarization; this script
-# ad-hoc signs ("-") so the app runs locally.
+# Signs with a Developer ID certificate if one is in the keychain (see below),
+# otherwise ad-hoc ("-") so the app still runs locally. Notarization happens in
+# scripts/release.sh.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -53,11 +54,23 @@ if [[ -f "$ROOT/skim-agent/AppIcon.icns" ]]; then
 	cp "$ROOT/skim-agent/AppIcon.icns" "$RES/AppIcon.icns"
 fi
 
-SIGN_OPTS=(--force --sign - --entitlements "$ENT" --timestamp=none)
-if [[ "$HARDENED" == "1" ]]; then
-	SIGN_OPTS+=(--options runtime)
+# Developer ID signing when a certificate is available (SIGN_ID env, or the
+# first "Developer ID Application" identity in the keychain); otherwise ad-hoc.
+# Developer ID always gets the Hardened Runtime + a secure timestamp, which
+# notarization requires.
+if [[ -z "${SIGN_ID:-}" ]]; then
+	SIGN_ID="$(security find-identity -v -p codesigning | sed -n 's/.*"\(Developer ID Application:[^"]*\)".*/\1/p' | head -1)"
 fi
-echo "==> ad-hoc signing"
+if [[ -n "$SIGN_ID" ]]; then
+	SIGN_OPTS=(--force --sign "$SIGN_ID" --entitlements "$ENT" --options runtime --timestamp)
+	echo "==> signing with $SIGN_ID"
+else
+	SIGN_OPTS=(--force --sign - --entitlements "$ENT" --timestamp=none)
+	if [[ "$HARDENED" == "1" ]]; then
+		SIGN_OPTS+=(--options runtime)
+	fi
+	echo "==> ad-hoc signing (no Developer ID certificate found)"
+fi
 codesign "${SIGN_OPTS[@]}" "$APP"
 
 echo "==> verifying"

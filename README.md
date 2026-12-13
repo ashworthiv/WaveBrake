@@ -30,7 +30,7 @@ There's no Dock icon, no ⌘-Tab entry, no library to import into, and no projec
 - **Tempo without pitch change.** Set 0.5–2.0× with the slider, or type a target BPM. **Exports bake in the tempo you're hearing.** The menu says so ("Export as MP3 · 160 BPM") and names the file `Name [Edit 1] [160 BPM].mp3`.
 - **Recents with memory.** Up to five recent tracks in the `>>` popover; click one to A/B between files. Each track remembers its playhead position, volume and speed.
 - **Drag out to your DAW.** ⌥-drag the panel to drop the selection into Ableton, Logic or anywhere else as a real WAV file.
-- **Light, dark, or follow the system**, plus a built-in updater that checks GitHub Releases.
+- **Light, dark, or follow the system**, plus a built-in updater that checks this repo's GitHub Releases.
 
 ## Keyboard and mouse
 
@@ -47,14 +47,11 @@ There's no Dock icon, no ⌘-Tab entry, no library to import into, and no projec
 
 ## Install
 
-1. Download `WaveBrake.dmg` from [Releases](https://github.com/ashworthiv/WaveBrake-releases/releases/latest) and drag WaveBrake to Applications.
-2. The current builds are **ad-hoc signed, not notarized**, so Gatekeeper blocks the first launch. Either right-click WaveBrake.app and choose **Open**, or run:
-   ```bash
-   xattr -dr com.apple.quarantine /Applications/WaveBrake.app
-   ```
+1. Download **[WaveBrake.dmg](https://github.com/ashworthiv/WaveBrake/releases/latest/download/WaveBrake.dmg)** (or grab it from [Releases](https://github.com/ashworthiv/WaveBrake/releases/latest)).
+2. Open it and drag WaveBrake to Applications. It's signed with a Developer ID and notarized by Apple, so it opens normally.
 3. Open any audio file with WaveBrake (right-click → Open With → WaveBrake). On first launch it offers to become your default audio player, or you can do that later in Settings.
 
-Requires **macOS 15 Sequoia or later**.
+Requires **macOS 15 Sequoia or later**. Universal: Apple Silicon and Intel. WaveBrake checks GitHub Releases for updates and offers to install them.
 
 ```bash
 open -a WaveBrake path/to/file.wav   # from the terminal
