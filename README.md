@@ -6,7 +6,7 @@ WaveBrake is the tiny Mac app that should have shipped with macOS. Double-click 
 
 <p align="center"><img src="assets/demo.gif" alt="Trimming a track in WaveBrake by dragging the yellow grips, then the WaveBrake window" width="800"></p>
 
-<!-- Full promo video (with sound): edit this README on github.com and drag wavebrake-promo-16x9.mp4 in here — GitHub hosts it and embeds a player. -->
+<p align="center"><b><a href="assets/wavebrake-promo.mp4">▶ Watch the 1-minute promo video (with sound)</a></b></p>
 
 There's no Dock icon, no ⌘-Tab entry, no library to import into, and no project to save. It's written in Rust and talks to AppKit, AVAudioEngine and Metal directly through [objc2](https://github.com/madsmtm/objc2): no Electron, no web view.
 
